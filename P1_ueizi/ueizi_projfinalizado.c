@@ -6,10 +6,10 @@
 // ESTRUTURAS DE DADOS
 typedef struct alerta {
     int idUsuario;     //codigo usuario
-    char br[10];       // Código da rodovia
+    char br[10];       // CÃ³digo da rodovia
     char tipo;         // Tipo do alerta (A-F)
     float km;          // Km consolidado
-    int upvotes;       // Número de alertas agrupados
+    int upvotes;       // NÃºmero de alertas agrupados
     long int timeStamp; //tempo
     struct alerta *prox;
 } Alerta;
@@ -49,9 +49,9 @@ int main() {
     do {
         printf("\n=== MENU ===\n");
         printf("1. Processar arquivo CSV\n");
-        printf("2. Mostrar relatorio coloridinho de uma br\n");
-        printf("3. Mostrar relatorio feio de uma br\n");
-        printf("4. Mostrar relatorio com os upvotes de cada br\n");
+        printf("2. Mostrar relatorio de uma br\n");
+        printf("3. Gerar relatorio de uma br\n");
+        printf("4. Gerar relatorio com os upvotes de cada br\n");
         printf("0. Sair\n");
         printf("Escolha: ");
         if (scanf("%d", &opcao) != 1) {
@@ -74,11 +74,11 @@ int main() {
                 else mostrar_relatorio_visual(lista);
                 break;
             case 3:
-                printf("Informe o código da BR: ");
+                printf("Informe o cÃ³digo da BR: ");
                 scanf("%s", br);
                 printf("Informe o km inicial e final: ");
                 if (scanf("%f %f", &ini, &fim) != 2) {
-                    printf("Entrada inválida.\n");
+                    printf("Entrada invÃ¡lida.\n");
                     while (getchar() != '\n');
                     break;
                 }
@@ -99,7 +99,7 @@ int main() {
 
     } while (opcao != 0);
 
-    // Liberar memória
+    // Liberar memÃ³ria
     while (lista) {
         Alerta *tmp = lista;
         lista = lista->prox;
@@ -128,7 +128,7 @@ void inserir_ou_incrementar(Alerta **lista, const char *br, char tipo, float km)
 }
 
 
-// SALVANDO DADOS NO HD **ou ssd no caso da minha máquina -__-
+// SALVANDO DADOS NO HD **ou ssd no caso da minha mÃ¡quina -__-
 void salvar_dados(Alerta *lista) {
     FILE *f = fopen("alertas_otimizados.csv", "w");
     if (!f) {
@@ -180,7 +180,7 @@ void processar_csv(Alerta **lista, const char *nome_arquivo) {
     }
 
     char linha[256];
-    fgets(linha, sizeof(linha), f); // cabeçalho
+    fgets(linha, sizeof(linha), f); // cabeÃ§alho
 
     while (fgets(linha, sizeof(linha), f)) {
         int idUsuario;
@@ -190,7 +190,6 @@ void processar_csv(Alerta **lista, const char *nome_arquivo) {
         char tipo;
 
         if (sscanf(linha, "%d;%ld;%[^;];%f;%c", &idUsuario, &timestamp, br, &km, &tipo) == 5) {
-            printf("%s",linha);
             float km_norm = agrupar_km(km);
             inserir_ou_incrementar(lista, br, tipo, km_norm);
         }
@@ -218,12 +217,12 @@ void adicionar_resumo(Resumo **res, const char *br, char tipo, int qtd) {
     *res = novo;
 }
 
-//RELATÓRIOS
+//RELATÃ“RIOS
 
 void relatorio_por_trecho(Alerta *lista, const char *br, float kmInicio, float kmFim) {
     FILE *f = fopen("alertas_por_br.csv", "w");
     if (!f) {
-        printf("Erro ao gerar relatório!\n");
+        printf("Erro ao gerar relatÃ³rio!\n");
         return;
     }
 
@@ -232,18 +231,17 @@ void relatorio_por_trecho(Alerta *lista, const char *br, float kmInicio, float k
     for (Alerta *p = lista; p != NULL; p = p->prox) {
         if (strcmp(p->br, br) == 0 && p->km >= kmInicio && p->km <= kmFim) {
             fprintf(f, "%s;%.1f;%c;%d\n", p->br, p->km, p->tipo, p->upvotes);
-            printf("%s;%.1f;%c;%d\n", p->br, p->km, p->tipo, p->upvotes);
         }
     }
 
     fclose(f);
-    printf("Relatório 'alertas_por_br.csv' gerado com sucesso!\n");
+    printf("RelatÃ³rio 'alertas_por_br.csv' gerado com sucesso!\n");
 }
 
 void relatorio_alertas_por_tipo(Alerta *lista) {
     FILE *f = fopen("alertas_br_todas.csv", "w");
     if (!f) {
-        printf("Erro ao gerar relatório!\n");
+        printf("Erro ao gerar relatÃ³rio!\n");
         return;
     }
 
@@ -255,12 +253,11 @@ void relatorio_alertas_por_tipo(Alerta *lista) {
     fprintf(f, "br;tipoAlerta;quantidade\n");
     for (Resumo *r = resumos; r != NULL; r = r->prox){
         fprintf(f, "%s;%c;%d\n", r->br, r->tipo, r->qtd);
-        printf("%s;%c;%d\n", r->br, r->tipo, r->qtd);
     }
     fclose(f);
-    printf("Relatório 'alertas_br_todas.csv' gerado com sucesso!\n");
+    printf("RelatÃ³rio 'alertas_br_todas.csv' gerado com sucesso!\n");
 
-    // liberar memória
+    // liberar memÃ³ria
     while (resumos) {
         Resumo *tmp = resumos;
         resumos = resumos->prox;
@@ -275,13 +272,13 @@ void desenhar_alertas(Alerta *lista, const char *br, float kmInicio, float kmFim
     float escala = (largura - 100) / (kmFim - kmInicio);
 
     // --- Escala de km (marcas ao longo da linha) ---
-    float intervalo = 10.0f; // altera aqui o espaçamento da escala
+    float intervalo = 10.0f; // altera aqui o espaÃ§amento da escala
     for (float km = kmInicio; km <= kmFim; km += intervalo) {
         float x = 50 + (km - kmInicio) * escala;
         DrawLine(x, altura / 2 - 5, x, altura / 2 + 5, DARKGRAY);
     }
     char texto_km[70];
-        snprintf(texto_km, sizeof(texto_km), "obs: cada tracinho valem 10 quilometros, perdao por ser fuleiro -_-");
+        snprintf(texto_km, sizeof(texto_km), "obs: cada tracinho valem 10 quilometros");
         DrawText(texto_km, 40, altura / 8 + 15, 14, DARKGRAY);
 
 
@@ -310,7 +307,7 @@ void desenhar_alertas(Alerta *lista, const char *br, float kmInicio, float kmFim
     snprintf(km_texto, sizeof(km_texto), "Km %.1f", kmFim);
     DrawText(km_texto, largura - 130, altura / 2 + 35, 16, GRAY);
 
-    // --- Legenda horizontal (rodapé) ---
+    // --- Legenda horizontal (rodapÃ©) ---
     int base_y = altura - 50;
     int start_x = 60;
     int espacamento = 90;
@@ -338,7 +335,7 @@ void desenhar_alertas(Alerta *lista, const char *br, float kmInicio, float kmFim
 }
 
 
-// === FUNÇÃO PARA ABRIR A INTERFACE GRÁFICA ===
+// === FUNÃ‡ÃƒO PARA ABRIR A INTERFACE GRÃFICA ===
 void mostrar_relatorio_visual(Alerta *lista) {
     if (!lista) {
         printf("Nao ha alertas carregados!\n");
